@@ -155,10 +155,15 @@ def wait_vram(min_mib, timeout=120, strict=False):
         time.sleep(2)
 
 
+def comfy_pids():
+    """Solo el ComfyUI de ESTA copia del repo (ruta completa), no el de otras instalaciones."""
+    pattern = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", str(ROOT / "third_party/ComfyUI/main.py"))
+    return subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True).stdout.split()
+
+
 def stop_comfy(a, min_free=0):
     """Para ComfyUI (SIGTERM, luego SIGKILL) y espera VRAM libre. Idempotente."""
-    pids = subprocess.run(["pgrep", "-f", "third_party/ComfyUI/main.py"], capture_output=True,
-                          text=True).stdout.split()
+    pids = comfy_pids()
     if pids:
         COMFY_STATE["stopped"] = True
         if not DRY:   # liberar modelos por la API antes de matar (por si el SIGTERM tarda)
@@ -178,8 +183,7 @@ def stop_comfy(a, min_free=0):
         if not DRY:
             subprocess.run(["kill", "-TERM", *pids])
             for _ in range(30):
-                if subprocess.run(["pgrep", "-f", "third_party/ComfyUI/main.py"],
-                                  capture_output=True).returncode:
+                if not comfy_pids():
                     break
                 time.sleep(1)
             else:
