@@ -15,7 +15,7 @@ Secuencia de GPU estricta: images (ComfyUI arriba; se arranca si no lo esta) -> 
 espera VRAM libre -> tts batch -> face (FlashHead, ~5,7 GB, scripts/face.py en lote) -> subs (whisper,
 --subs-device) -> ComfyUI se relanza al final (aunque falle una etapa). Cada etapa es un proceso aparte.
 Cara: escenas con "face": true en el guion (def.: la 0 y la ultima si ninguna lo declara), tope
---face-max-s (12 s de audio; ~33 s de GPU por segundo). --no-face usa solo Ken-Burns.
+--face-max-s (12 s de audio; ~22 s de GPU por segundo). --no-face usa solo Ken-Burns.
 Tiempos por etapa: work/<slug>/timings.json.
 Identidad: --identity NOMBRE lee config/identities/<nombre>/identity.json, cuyas claves sobrescriben las de
 config/video.json; su "tts": {"ref_audio", "ref_text_file"} (rutas relativas a la raiz) fija la voz
@@ -437,7 +437,7 @@ def stage_face(a, work, scenes_by_v, cfg):
             say(f"  [cache] cara {it['id']}")
     if not pend:
         return
-    say(f"  face: {len(pend)} item(s), {tot:.1f} s de audio, ~{40 + 33 * tot:.0f} s de GPU (carga unica)")
+    say(f"  face: {len(pend)} item(s), {tot:.1f} s de audio, ~{45 * len(pend) + 22 * tot:.0f} s de GPU en una RTX 2060")
     stop_comfy(a, min_free=FACE_MIN_FREE)
     bj = work / "face_batch.json"
     batch = [{k: it[k] for k in ("id", "image", "audio", "out")} for it in pend]
@@ -619,7 +619,7 @@ def main():
     ap.add_argument("--refs-quality", action="store_true", help="usa las 4 refs de character.refs_quality (def.: 1 ref)")
     ap.add_argument("--no-face", action="store_true", help="sin cara hablante (solo Ken-Burns)")
     ap.add_argument("--face-max-s", type=float, default=None,
-                    help="tope de segundos de audio con cara por variante (def. 12; ~33 s de GPU/s)")
+                    help="tope de segundos de audio con cara por variante (def. 12; ~22 s de GPU/s)")
     ap.add_argument("--no-enhance", action="store_true", help="no mejorar dientes/boca del clip de cara (GFPGAN parcial)")
     ap.add_argument("--face-crop", default="auto", choices=["auto", "off"])
     ap.add_argument("--face-seed", type=int, default=42)

@@ -34,7 +34,7 @@ Todos los comandos se ejecutan desde la raíz del repo.
 3. Genera: `python3 scripts/make_short.py --manual work/mi_guion.json --identity ana --slug mi-video --nvenc`
 4. Resultado: `work/mi-video/short_A.mp4`, con `metadata.txt` al lado.
 
-Unos 10 minutos para 25 s en una RTX 2060. La cara hablante es lo más lento (~33 s por segundo, máximo 12 s por vídeo).
+Unos 10 minutos para 25 s en una RTX 2060. La cara hablante es lo más lento (~22 s por segundo, máximo 12 s por vídeo).
 
 Opciones útiles: `--variants A,B,C` (tres ganchos), `--no-face` (borrador rápido), `--only render` (una etapa),
 `--force` (ignora la caché). Relanzar el mismo comando solo rehace lo que cambió.

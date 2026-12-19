@@ -18,7 +18,7 @@ Metadatos: junto a cada clip se guarda <out>.json con rect=[x,y,w,h] del recorte
 (para compose_face.py); --meta-only lo genera para clips ya existentes (CPU).
 Entorno: FH_OFFLOAD=1 (parches de VRAM), PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,
 LD_PRELOAD=libGL.so.1 (mediapipe), cwd=third_party/SoulX-FlashHead. Pico ~5,7 GB VRAM: la GPU
-debe estar libre de ComfyUI. Coste: ~33 s por segundo de audio + ~40 s de carga por lote.
+debe estar libre de ComfyUI. Coste en una RTX 2060: ~22 s por segundo de audio + ~45 s de carga por item.
 """
 import argparse
 import hashlib
@@ -55,9 +55,14 @@ def worker(items, crop, seed):
     import librosa
     import torch
     from collections import deque
+    import flash_head.src.pipeline.flash_head_pipeline as fh_pipeline
     from flash_head.inference import (get_pipeline, get_base_data, get_infer_params,
                                       get_audio_embedding, run_pipeline)
     from generate_video import save_video
+
+    # Sin torch.compile: cada proceso genera pocos segundos y la compilacion (~60 s en una RTX 2060) no se
+    # amortiza (el bloque tarda lo mismo compilado, ~21 s); la imagen es la misma (PSNR 43 dB).
+    fh_pipeline.COMPILE_MODEL = fh_pipeline.COMPILE_VAE = False
 
     pipe = get_pipeline(world_size=1, ckpt_dir="models/SoulX-FlashHead-1_3B",
                         wav2vec_dir="models/wav2vec2-base-960h", model_type="lite")
