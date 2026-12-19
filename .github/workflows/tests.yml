@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # unica dependencia de los tests (subs.py), en la version fijada del pipeline; sin torch ni modelos
+      - run: python -m pip install "$(grep '^pysubs2==' requirements/pipeline.txt)"
+      - run: python -m unittest discover -s tests -v
