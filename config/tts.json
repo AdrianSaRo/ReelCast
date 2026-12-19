@@ -1,0 +1,19 @@
+{
+  "_doc": "Config por defecto de scripts/tts.py (CLI > este fichero). Alternativas en _options",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "dtype": "float16",
+  "mode": "icl",
+  "ref_audio": "config/identities/ana/voz.wav",
+  "ref_text_file": "config/identities/ana/voz.txt",
+  "sentences_per_chunk": 3,
+  "seed": 1,
+  "language": "Spanish",
+  "normalize": true,
+  "lexicon": "none",
+  "gen": {"max_new_tokens": 900},
+  "_options": {
+    "rapido_06b": {"model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base", "dtype": "float32", "lexicon": "0.6b"},
+    "xvector": {"mode": "xvector"},
+    "muestreo_suave": {"gen": {"temperature": 0.75, "top_p": 0.9, "top_k": 30, "subtalker_temperature": 0.75, "subtalker_top_p": 0.9, "subtalker_top_k": 30}}
+  }
+}
