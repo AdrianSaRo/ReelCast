@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+
+# Salidas y cache de cada ejecucion
+work/
+*.log
+__pycache__/
+*.pyc
+
+# Entornos, repos externos (ver patches/README.md) y pesos de modelos
+.venv*/
+third_party/
+assets/models/
+
+# Pruebas y experimentos locales
+assets/spike/
+scripts/_*
+
+# Diccionario de pronunciacion personal
+config/pronunciacion.json
