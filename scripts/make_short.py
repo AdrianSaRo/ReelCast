@@ -233,7 +233,7 @@ def stage_script(a, work):
         if not a.force and cached(sj, key):
             say("  [cache] script")
             return json.loads(sj.read_text())
-        say(f"  [run]   Gemini gemini-2.5-flash topic={a.topic!r} -> {sj}")
+        say(f"  [run]   Gemini topic={a.topic!r} -> {sj}")
         if DRY:
             say("    (dry-run: no se llama a la API)")
             return None

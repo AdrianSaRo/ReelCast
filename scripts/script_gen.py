@@ -3,7 +3,7 @@
 
 Uso:
   python scripts/script_gen.py --topic "3 trucos para ahorrar" --out guion.json
-      (usa GEMINI_API_KEY y gemini-2.5-flash por REST; sin clave -> error claro)
+      (usa GEMINI_API_KEY y GEMINI_MODEL por REST; sin clave -> error claro)
   python scripts/script_gen.py --manual examples/guion.json [--out guion.json]
       (lee un JSON escrito a mano / con otro LLM y lo valida)
 
@@ -86,7 +86,7 @@ def validate(d):
             if has_emoji(str(sc.get("text", ""))):
                 e.append(f"scenes[{i}].text contiene emojis (no permitidos en texto hablado)")
         if scenes and isinstance(scenes[0], dict) and hooks and isinstance(hooks, list) and hooks \
-                and isinstance(hooks[0], str) and scenes[0].get("text", "").strip() != hooks[0].strip():
+                and isinstance(hooks[0], str) and str(scenes[0].get("text") or "").strip() != hooks[0].strip():
             e.append("scenes[0].text debe ser igual a hooks[0]")
     if any("voz generada por ia" in str(sc.get("text", "")).lower()
            for sc in (scenes or []) if isinstance(sc, dict)):
