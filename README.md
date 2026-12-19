@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  Escribes un guion y eliges quién lo presenta. ReelCast genera el vídeo vertical con su cara, su voz,<br>
-  música y subtítulos. <b>Todo en tu propio equipo.</b>
+  Cuéntale a tu agente de qué va el vídeo y elige quién lo presenta. ReelCast genera el short vertical<br>
+  con su cara, su voz, música y subtítulos. <b>El vídeo se genera en tu propio equipo.</b>
 </p>
 
 <p align="center">
-  <a href="#instalación">Instalación</a> ·
-  <a href="#uso">Uso</a> ·
+  <a href="#pídeselo-a-tu-agente">Con tu agente</a> ·
+  <a href="#instalación-a-mano">A mano</a> ·
   <a href="#crear-una-identidad">Crea tu presentador</a> ·
   <a href="#licencias">Licencias</a>
 </p>
@@ -29,6 +29,29 @@
 <p align="center">
   Con sonido: <a href="docs/media/demo_ana.mp4">▶ Ana</a> · <a href="docs/media/demo_hugo.mp4">▶ Hugo</a>
 </p>
+
+## Pídeselo a tu agente
+
+ReelCast está pensado para usarse con Claude Code u otro agente de código: tú decides, el agente ejecuta.
+
+```bash
+git clone https://github.com/AdrianSaRo/ReelCast.git
+cd ReelCast
+claude   # o tu agente
+```
+
+Y le pides las cosas tal cual:
+
+| Le dices | El agente |
+|---|---|
+| *"Instala ReelCast"* | comprueba tu equipo, te pide permiso para las descargas e instala |
+| *"Hazme un short sobre el café de especialidad, con Hugo"* | escribe el guion, lo valida, genera el vídeo y revisa fotogramas |
+| *"Crea una presentadora de unos 30 años, pelirroja"* | genera caras y voces candidatas y espera a que elijas |
+| *"La voz pronuncia mal el nombre de la marca"* | lo corrige en tu diccionario de pronunciación |
+
+No tienes que aprenderte los comandos: el repo incluye una
+[skill](.claude/skills/reelcast/SKILL.md) con los pasos, las reglas y los fallos conocidos ([AGENTS.md](AGENTS.md)
+para otros agentes). Lo que se juzga de oído sigue siendo cosa tuya: escucha las voces y el vídeo final.
 
 ## El reparto
 
@@ -65,12 +88,9 @@ flowchart LR
 - Unos 55 GB de disco libre.
 - `git`, `curl`, `ffmpeg`, `libgl1` y [`uv`](https://docs.astral.sh/uv/).
 
-## Con tu agente
+## Instalación a mano
 
-¿Usas Claude Code u otro agente? Clona el repo, ábrelo y pídele: *"instala ReelCast y hazme un short sobre…"*.
-Las instrucciones para el agente vienen incluidas ([AGENTS.md](AGENTS.md)).
-
-## Instalación
+Si prefieres hacerlo sin agente:
 
 ```bash
 ./setup.sh
@@ -79,10 +99,10 @@ Las instrucciones para el agente vienen incluidas ([AGENTS.md](AGENTS.md)).
 Clona los repos externos, crea los entornos de Python y descarga los modelos. Si se corta, vuelve a lanzarlo.
 Antes (y después), `python3 scripts/doctor.py` comprueba tu equipo y lo que falta, sin instalar nada.
 
-## Uso
+## Uso a mano
 
 ```bash
-python3 scripts/make_short.py --manual examples/guion.json --nvenc              # identidad por defecto
+python3 scripts/make_short.py --manual examples/guion.json                      # identidad por defecto
 python3 scripts/make_short.py --manual examples/guion.json --identity hugo      # otra identidad
 ```
 
