@@ -1,0 +1,18 @@
+{
+  "identity_prefix": "Photo of the same woman as in the reference image, same face, hair and skin,",
+  "portrait_prompt": "front-facing head-and-shoulders portrait, looking straight into the camera, relaxed neutral expression with mouth closed, face centered and large in frame, softly blurred home background",
+  "seed": 1234,
+  "refs": [
+    "config/identities/ana/refs/ref_front.png"
+  ],
+  "refs_quality": [
+    "config/identities/ana/refs/ref_front.png",
+    "config/identities/ana/refs/ref_34left.png",
+    "config/identities/ana/refs/ref_34right.png",
+    "config/identities/ana/refs/ref_smile.png"
+  ],
+  "tts": {
+    "ref_audio": "config/identities/ana/voz.wav",
+    "ref_text_file": "config/identities/ana/voz.txt"
+  }
+}

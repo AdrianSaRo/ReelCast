@@ -1,0 +1,13 @@
+{
+  "identity_prefix": "Photo of the same man as in the reference image, same face, hair, skin and black glasses,",
+  "portrait_prompt": "front-facing head-and-shoulders portrait, looking straight into the camera, relaxed neutral expression with mouth closed, face centered and large in frame, softly blurred home background",
+  "seed": 1234,
+  "refs": ["config/identities/hugo/refs/ref_front.png"],
+  "refs_quality": [
+    "config/identities/hugo/refs/ref_front.png",
+    "config/identities/hugo/refs/ref_34left.png",
+    "config/identities/hugo/refs/ref_34right.png",
+    "config/identities/hugo/refs/ref_smile.png"
+  ],
+  "tts": {"ref_audio": "config/identities/hugo/voz.wav", "ref_text_file": "config/identities/hugo/voz.txt"}
+}
