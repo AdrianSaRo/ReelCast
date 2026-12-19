@@ -65,6 +65,11 @@ flowchart LR
 - Unos 55 GB de disco libre.
 - `git`, `curl`, `ffmpeg`, `libgl1` y [`uv`](https://docs.astral.sh/uv/).
 
+## Con tu agente
+
+¿Usas Claude Code u otro agente? Clona el repo, ábrelo y pídele: *"instala ReelCast y hazme un short sobre…"*.
+Las instrucciones para el agente vienen incluidas ([AGENTS.md](AGENTS.md)).
+
 ## Instalación
 
 ```bash
