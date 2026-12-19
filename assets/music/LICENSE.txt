@@ -1,0 +1,2 @@
+Pistas generadas localmente con ffmpeg (scripts/gen_music.py): sintesis de seno y ruido filtrado.
+Licencia: generada localmente, dominio publico / CC0, sin atribucion.
