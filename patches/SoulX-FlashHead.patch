@@ -1,0 +1,77 @@
+diff --git a/flash_head/ltx_video/ltx_vae.py b/flash_head/ltx_video/ltx_vae.py
+index 579a23b..2a0503e 100644
+--- a/flash_head/ltx_video/ltx_vae.py
++++ b/flash_head/ltx_video/ltx_vae.py
+@@ -11,6 +11,9 @@ class LtxVAE:
+     ):
+         self.model = CausalVideoAutoencoder.from_pretrained(pretrained_model_type_or_path)
+         self.model = self.model.eval().requires_grad_(False).to(device).to(dtype)
++        import os
++        if os.environ.get('FH_OFFLOAD','0')=='1':  # SPIKE patch
++            pass
+ 
+     # torch.Size([1, 3, 33, 512, 512]) -> torch.Size([128, 5, 16, 16])
+     def encode(self, video):
+@@ -21,13 +24,32 @@ class LtxVAE:
+     # torch.Size([128, 5, 16, 16]) -> torch.Size([1, 3, 33, 512, 512])
+     def decode(self, zs):
+         latents = zs.unsqueeze(0)
+-        image = self.model.decode(
++        import os
++        if os.environ.get('FH_OFFLOAD','0')!='1':
++            return self._dec(latents)
++        # SPIKE patch: 2x2 spatial tiles with overlap, crop (no blend) to fit 6 GB
++        H, W = latents.shape[-2:]; ov = 4; sc = 32
++        hs = [(0, H//2+ov), (H//2-ov, H)]; ws = [(0, W//2+ov), (W//2-ov, W)]
++        rows = []
++        for (h0, h1) in hs:
++            cols = []
++            for (w0, w1) in ws:
++                t = latents[..., h0:h1, w0:w1].contiguous()
++                o = self._dec(t).cpu()
++                torch.cuda.empty_cache()
++                ct = ov*sc if h0 > 0 else 0; cb = ov*sc if h1 < H else 0
++                cl = ov*sc if w0 > 0 else 0; cr = ov*sc if w1 < W else 0
++                cols.append(o[..., ct:o.shape[-2]-cb, cl:o.shape[-1]-cr])
++            rows.append(torch.cat(cols, dim=-1))
++        return torch.cat(rows, dim=-2).to(latents.device)
++
++    def _dec(self, latents):
++        return self.model.decode(
+             self.un_normalize_latents(latents),
+             return_dict=False,
+             target_shape=latents.shape,
+         )[0]
+-        return image
+-    
++
+     def normalize_latents(self, latents):
+         return (
+             (latents - self.model.mean_of_means.to(latents.dtype).view(1, -1, 1, 1, 1))
+diff --git a/flash_head/src/pipeline/flash_head_pipeline.py b/flash_head/src/pipeline/flash_head_pipeline.py
+index 9fc917f..7f7951f 100644
+--- a/flash_head/src/pipeline/flash_head_pipeline.py
++++ b/flash_head/src/pipeline/flash_head_pipeline.py
+@@ -125,6 +125,22 @@ class FlashHeadPipeline:
+ 
+         self.config = self.model.config
+ 
++        # SPIKE patch: offload DiT to CPU around VAE calls (6 GB GPU)
++        if os.environ.get("FH_OFFLOAD", "0") == "1":
++            _vae, _dit, _dev = self.vae, self.model, self.device
++            _pipe = self
++            for _name in ("encode", "decode"):
++                def _mk(orig):
++                    def _w(*a, **k):
++                        # FH_OFFLOAD: DiT y wav2vec a CPU durante el VAE (libera ~3 GiB; el encode pide 3.5 GiB)
++                        _dit.to("cpu"); _pipe.audio_encoder.to("cpu"); torch.cuda.empty_cache()
++                        try:
++                            return orig(*a, **k)
++                        finally:
++                            torch.cuda.empty_cache(); _dit.to(_dev); _pipe.audio_encoder.to(_dev)
++                    return _w
++                setattr(_vae, _name, _mk(getattr(_vae, _name)))
++
+         if use_usp:
+             from xfuser.core.distributed import get_sequence_parallel_world_size
+             self.sp_size = get_sequence_parallel_world_size()

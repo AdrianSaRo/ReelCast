@@ -1,0 +1,81 @@
+diff --git a/musetalk/models/vae.py b/musetalk/models/vae.py
+index 51efef4..1f02716 100755
+--- a/musetalk/models/vae.py
++++ b/musetalk/models/vae.py
+@@ -24,13 +24,13 @@ class VAE():
+         self.vae = AutoencoderKL.from_pretrained(self.model_path)
+ 
+         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+-        self.vae.to(self.device)
+ 
+         if use_float16:
+             self.vae = self.vae.half()
+             self._use_float16 = True
+         else:
+             self._use_float16 = False
++        self.vae.to(self.device)
+ 
+         self.scaling_factor = self.vae.config.scaling_factor
+         self.transform = transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
+diff --git a/musetalk/utils/utils.py b/musetalk/utils/utils.py
+index 100c35c..5299532 100755
+--- a/musetalk/utils/utils.py
++++ b/musetalk/utils/utils.py
+@@ -17,15 +17,18 @@ def load_all_model(
+     vae_type="sd-vae",
+     unet_config=os.path.join("models", "musetalkV15", "musetalk.json"),
+     device=None,
++    use_float16=False,
+ ):
+     vae = VAE(
+         model_path = os.path.join("models", vae_type),
++        use_float16=use_float16,
+     )
+     print(f"load unet model from {unet_model_path}")
+     unet = UNet(
+         unet_config=unet_config,
+         model_path=unet_model_path,
+-        device=device
++        device=device,
++        use_float16=use_float16
+     )
+     pe = PositionalEncoding(d_model=384)
+     return vae, unet, pe
+diff --git a/scripts/inference.py b/scripts/inference.py
+index 428afb9..8a4673a 100644
+--- a/scripts/inference.py
++++ b/scripts/inference.py
+@@ -19,6 +19,7 @@ from musetalk.utils.face_parsing import FaceParsing
+ from musetalk.utils.audio_processor import AudioProcessor
+ from musetalk.utils.utils import get_file_type, get_video_fps, datagen, load_all_model
+ from musetalk.utils.preprocessing import get_landmark_and_bbox, read_imgs, coord_placeholder
++from musetalk.utils import preprocessing as _preprocessing
+ 
+ def fast_check_ffmpeg():
+     try:
+@@ -42,10 +43,11 @@ def main(args):
+     device = torch.device(f"cuda:{args.gpu_id}" if torch.cuda.is_available() else "cpu")
+     # Load model weights
+     vae, unet, pe = load_all_model(
+-        unet_model_path=args.unet_model_path, 
++        unet_model_path=args.unet_model_path,
+         vae_type=args.vae_type,
+         unet_config=args.unet_config,
+-        device=device
++        device=device,
++        use_float16=args.use_float16
+     )
+     timesteps = torch.tensor([0], device=device)
+ 
+@@ -158,6 +160,11 @@ def main(args):
+                 coord_list, frame_list = get_landmark_and_bbox(input_img_list, bbox_shift)
+                 with open(crop_coord_save_path, 'wb') as f:
+                     pickle.dump(coord_list, f)
++                try:
++                    _preprocessing.model.to("cpu")
++                    torch.cuda.empty_cache()
++                except Exception:
++                    pass
+             
+             print(f"Number of frames: {len(frame_list)}")         
+             
