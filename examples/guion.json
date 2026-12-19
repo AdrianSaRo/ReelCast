@@ -1,0 +1,54 @@
+{
+  "topic": "3 trucos para ahorrar en la compra",
+  "hooks": [
+    "Pagas de más en el súper y no lo sabes.",
+    "El 30 por ciento de tu compra acaba en la basura.",
+    "Estos tres trucos me ahorran cien euros al mes."
+  ],
+  "value": "Uno: haz la lista según lo que ya tienes en la nevera. Dos: compara siempre el precio por kilo, no el del paquete. Tres: no vayas con hambre, porque compras el doble.",
+  "proof": "Con esto bajé mi compra mensual de trescientos a doscientos euros, sin dejar de comer bien.",
+  "cta": "Guarda este vídeo y cuéntame tu truco favorito en los comentarios.",
+  "scenes": [
+    {
+      "text": "Pagas de más en el súper y no lo sabes.",
+      "image_prompt": "standing in a supermarket aisle looking worried at a long hand-held receipt, bright fluorescent light, medium shot",
+      "duration_hint": 3.0,
+      "face": true
+    },
+    {
+      "text": "Uno: haz la lista según lo que ya tienes en la nevera.",
+      "image_prompt": "looking into an open fridge with a notepad and pen, kitchen, warm morning light, medium shot",
+      "duration_hint": 5.0
+    },
+    {
+      "text": "Dos: compara siempre el precio por kilo, no el del paquete.",
+      "image_prompt": "holding two cereal boxes and comparing the price labels on a supermarket shelf, close medium shot",
+      "duration_hint": 5.0
+    },
+    {
+      "text": "Tres: no vayas con hambre, porque compras el doble.",
+      "image_prompt": "pushing an overfilled shopping cart full of snacks, hungry expression, supermarket, medium shot",
+      "duration_hint": 5.0
+    },
+    {
+      "text": "Con esto bajé mi compra mensual de trescientos a doscientos euros, sin dejar de comer bien.",
+      "image_prompt": "smiling at a kitchen table with a small pile of euro coins and a neat grocery receipt, cozy home, soft daylight",
+      "duration_hint": 6.0
+    },
+    {
+      "text": "Guarda este vídeo y cuéntame tu truco favorito en los comentarios.",
+      "image_prompt": "smiling at the camera holding a reusable grocery bag with vegetables, thumbs up, bright kitchen, medium shot",
+      "duration_hint": 5.0,
+      "face": true
+    }
+  ],
+  "title": "3 trucos para ahorrar en la compra",
+  "description": "Tres hábitos sencillos para gastar menos en el supermercado sin renunciar a comer bien.",
+  "hashtags": [
+    "#ahorro",
+    "#compra",
+    "#finanzas",
+    "#trucos",
+    "#shorts"
+  ]
+}
