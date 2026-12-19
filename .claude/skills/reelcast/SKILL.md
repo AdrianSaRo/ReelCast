@@ -31,7 +31,7 @@ Todos los comandos se ejecutan desde la raíz del repo.
    `scenes[0].text` igual a `hooks[0]`, sin emojis en el texto hablado. Escribe con tildes (salen tal cual en los
    subtítulos) y en `image_prompt` (en inglés) no pongas "his" ni "her".
 2. Valida: `python3 scripts/script_gen.py --manual work/mi_guion.json`
-3. Genera: `python3 scripts/make_short.py --manual work/mi_guion.json --identity ana --slug mi-video --nvenc`
+3. Genera: `python3 scripts/make_short.py --manual work/mi_guion.json --identity ana --slug mi-video`
 4. Resultado: `work/mi-video/short_A.mp4`, con `metadata.txt` al lado.
 
 Unos 10 minutos para 25 s en una RTX 2060. La cara hablante es lo más lento (~22 s por segundo, máximo 12 s por vídeo).

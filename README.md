@@ -102,7 +102,7 @@ Antes (y después), `python3 scripts/doctor.py` comprueba tu equipo y lo que fal
 ## Uso a mano
 
 ```bash
-python3 scripts/make_short.py --manual examples/guion.json --nvenc              # identidad por defecto
+python3 scripts/make_short.py --manual examples/guion.json                      # identidad por defecto
 python3 scripts/make_short.py --manual examples/guion.json --identity hugo      # otra identidad
 ```
 
