@@ -354,7 +354,8 @@ def own_image(work, s):
 def portrait_path(work, cfg, a):
     full = f'{cfg["identity_prefix"]} {cfg.get("portrait_prompt", PORTRAIT_PROMPT)}, {cfg["style_suffix"]}'
     k = sha("portrait", full, cfg["seed"], cfg["width"], cfg["height"], refs_sig(a, cfg))
-    return work / "images" / f"portrait_{k}.png", k, full
+    # comun a todos los videos (la clave cubre prompt, semilla, tamano y referencias): se genera una vez
+    return work.parent / "_portraits" / f"portrait_{k}.png", k, full
 
 
 def stage_images(a, work, scenes_by_v, cfg):
