@@ -20,7 +20,8 @@ Todos los comandos se ejecutan desde la raíz del repo.
 
 ## Instalar
 
-1. Comprueba: `nvidia-smi` (6 GB o más), `df -h .`, `which git curl ffmpeg uv`, y la librería `libGL.so.1`.
+1. Comprueba: `python3 scripts/doctor.py` (`--json` para leerlo por programa). Con salida 1 arregla lo marcado
+   `[FALTA]` antes de seguir; `[PENDIENTE]` es lo que aún no está instalado.
 2. `./setup.sh` (se puede relanzar; acepta `repos`, `envs` o `models` para una sola parte).
 3. Verifica sin gastar GPU: `python3 scripts/make_short.py --manual examples/guion.json --dry-run`.
 
@@ -65,6 +66,8 @@ Cada identidad es `config/identities/<nombre>/` (`identity.json`, `refs/`, `voz.
 decir exactamente lo que suena en `voz.wav`.
 
 ## Si algo falla
+
+Empieza por `python3 scripts/doctor.py`.
 
 | Síntoma | Qué mirar |
 |---|---|

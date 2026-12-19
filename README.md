@@ -77,6 +77,7 @@ Las instrucciones para el agente vienen incluidas ([AGENTS.md](AGENTS.md)).
 ```
 
 Clona los repos externos, crea los entornos de Python y descarga los modelos. Si se corta, vuelve a lanzarlo.
+Antes (y después), `python3 scripts/doctor.py` comprueba tu equipo y lo que falta, sin instalar nada.
 
 ## Uso
 
