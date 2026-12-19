@@ -15,7 +15,8 @@ Gracias por querer mejorar ReelCast. Vale cualquier aportación: un fallo, una m
    ```bash
    python3 -m unittest discover -s tests
    ```
-4. Abre una pull request contra `main`. Se fusiona cuando los tests pasan y la revisa quien mantiene el repo.
+4. Si el cambio se nota al usar el proyecto, apúntalo en [CHANGELOG.md](CHANGELOG.md), en "Sin publicar".
+5. Abre una pull request contra `main`. Se fusiona cuando los tests pasan y la revisa quien mantiene el repo.
 
 Si tocas la generación de imagen, voz o vídeo, prueba a generar uno y cuenta en la PR qué GPU usaste.
 
