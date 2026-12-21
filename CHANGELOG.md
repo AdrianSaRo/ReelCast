@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Añadido
+
+- Cartel final de marca al terminar el vídeo (clave `endcard` del guion). Sale por defecto con `yumeee.es` durante 2,5 s; se personaliza con `{web, segundos}` y se quita con `false`.
+
 ## [0.1.0] - 2026-12-19
 
 Primera versión pública.

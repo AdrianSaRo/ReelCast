@@ -16,6 +16,10 @@ espera VRAM libre -> tts batch -> face (FlashHead, ~5,7 GB, scripts/face.py en l
 --subs-device) -> ComfyUI se relanza al final (aunque falle una etapa). Cada etapa es un proceso aparte.
 Cara: escenas con "face": true en el guion (def.: la 0 y la ultima si ninguna lo declara), tope
 --face-max-s (12 s de audio; ~22 s de GPU por segundo). --no-face usa solo Ken-Burns.
+Cartel final: al final se anade un plano "screen" con el PNG de marca (PIL, 1080x1920) durante
+script_gen.ENDCARD["segundos"]; lo controla la clave "endcard" del guion (ausente = cartel por
+defecto, false = sin cartel, {web, segundos} = personalizado). No tiene audio ni subs: su
+duracion es "segundos", no la del audio.
 Tiempos por etapa: work/<slug>/timings.json.
 Identidad: --identity NOMBRE lee config/identities/<nombre>/identity.json, cuyas claves sobrescriben las de
 config/video.json; su "tts": {"ref_audio", "ref_text_file"} (rutas relativas a la raiz) fija la voz
@@ -25,6 +29,7 @@ Ejecuta tts con .venv/bin/python y el resto de scripts con .venv-pipeline/bin/py
 import argparse
 import hashlib
 import json
+import math
 import random
 import re
 import shutil
@@ -542,7 +547,106 @@ def enhance_face(src):
     return dst
 
 
-def stage_render(a, work, scenes_by_v, cfg):
+ENDCARD_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",   # la de los subtitulos
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+ENDCARD_PNG_VER = "v1"   # bump si cambia el diseno: invalida la cache del PNG
+
+
+def endcard_cfg(script):
+    """Config del cartel final del guion: None = sin cartel."""
+    ec = script.get("endcard")
+    if ec is False:
+        return None
+    cfg = dict(script_gen.ENDCARD)
+    if isinstance(ec, dict):   # lo valida script_gen.validate
+        cfg.update(ec)
+    return cfg
+
+
+def endcard_font():
+    for p in ENDCARD_FONTS:
+        if Path(p).is_file():
+            return p
+    cands = sorted(Path("/usr/share/fonts").rglob("DejaVuSans*.ttf"))
+    if cands:
+        return cands[0]
+    sys.exit("Sin fuente DejaVu para el cartel final (instala fonts-dejavu-core)")
+
+
+def _glyph_tile(ch, f, fill, pad):
+    """Glifo solo (RGBA) con margen pad; devuelve (tile, linea base dentro del tile)."""
+    from PIL import Image, ImageDraw
+    bb = ImageDraw.Draw(Image.new("RGBA", (1, 1))).textbbox((pad, pad), ch, font=f, anchor="ls")
+    tile = Image.new("RGBA", (max(bb[2], pad) + pad, max(bb[3], pad) + pad), (0, 0, 0, 0))
+    ImageDraw.Draw(tile).text((pad, pad), ch, font=f, fill=fill, anchor="ls")
+    return tile, (pad, pad)
+
+
+def _rotate_tile(tile, bp, deg_css):
+    """Gira el tile (PIL: positivo antihorario; CSS: horario) y devuelve donde acaba su linea base."""
+    from PIL import Image
+    a = math.radians(-deg_css)
+    rot = tile.rotate(-deg_css, resample=Image.BICUBIC, expand=False)
+    w, h = rot.size
+    vx, vy = bp[0] - w / 2, bp[1] - h / 2
+    return rot, (w / 2 + vx * math.cos(a) + vy * math.sin(a),
+                 h / 2 - vx * math.sin(a) + vy * math.cos(a))
+
+
+def write_endcard_png(out, web=None):
+    """Cartel final 1080x1920 con PIL: fondo crema, wordmark «yumeee» y la web debajo.
+
+    «yum» en berenjena y las tres «e» en tomate, cada una mas alta y girada (el Wordmark de la
+    app, de referencia visual). Sin PIL no se puede: ver main(--endcard-png).
+    """
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        sys.exit("Falta Pillow para el cartel final (esta en .venv: requirements/tts.txt)")
+    W, H = 1080, 1920
+    CREAM, INK, TOMATO = (255, 246, 236), (43, 21, 54), (255, 91, 53)
+    RISE = (0.0, 0.06, 0.14)    # subida de cada «e» en em
+    TURN = (0.0, 4.0, 9.0)      # giro de cada «e» en grados
+    web = (web or script_gen.ENDCARD["web"]).strip()
+    font = lambda px: ImageFont.truetype(endcard_font(), px)  # noqa: E731
+    im = Image.new("RGB", (W, H), CREAM)
+    d = ImageDraw.Draw(im)
+    probe = font(100)
+    size = max(80, min(420, round(100 * (W * 0.80) / sum(d.textlength(c, font=probe) for c in "yumeee"))))
+    f = font(size)
+    adv = [d.textlength(c, font=f) for c in "yumeee"]
+    url = font(round(size * 0.30))
+    if d.textlength(web, font=url) > W * 0.78:   # web larga: se encoge en vez de salirse
+        url = font(max(20, round(url.size * W * 0.78 / d.textlength(web, font=url))))
+    gap = round(size * 0.34)                     # linea base de la web bajo la del wordmark
+    top, bottom = -0.78 * size, gap + 0.26 * url.size
+    base = round((H - (bottom - top)) / 2 - top)  # bloque (wordmark + web) centrado en el alto
+    d.text(((W - sum(adv)) / 2, base), "yum", font=f, fill=INK, anchor="ls")
+    x = (W - sum(adv)) / 2 + sum(adv[:3])
+    for i, ch in enumerate("eee"):
+        tile, bp = _glyph_tile(ch, f, TOMATO, int(size))
+        if TURN[i]:
+            tile, bp = _rotate_tile(tile, bp, TURN[i])
+        d_pos = (x - bp[0], base - RISE[i] * size - bp[1])
+        im.paste(tile, (round(d_pos[0]), round(d_pos[1])), tile)
+        x += adv[i + 3]
+    d.text((W / 2, base + gap), web, font=url, fill=INK, anchor="ms")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+
+
+def endcard_png(work, cfg, force=False):
+    """PNG del cartel (cacheado por web). Lo pinta un subprocess con .venv, que es donde esta Pillow."""
+    k = sha("endcard", ENDCARD_PNG_VER, cfg["web"])
+    p = work / f"endcard_{k}.png"
+    step(f"cartel final ({cfg['web']})", p, k,
+         [PY_TTS, ROOT / "scripts/make_short.py", "--endcard-png", p, "--endcard-web", cfg["web"]], force)
+    return p
+
+
+def stage_render(a, work, scenes_by_v, cfg, script):
+    ec = endcard_cfg(script)
+    specs = {}
     for v, sc in scenes_by_v.items():
         durs = scene_durs(work, sc, a)
         fidx = {} if a.no_face else face_idx(a, work, sc, cfg)
@@ -568,6 +672,11 @@ def stage_render(a, work, scenes_by_v, cfg):
             elif i in fidx:
                 say(f"  aviso: falta el video de cara de la escena {i}; se usa Ken-Burns")
             scenes.append(e)
+        if ec:
+            # cartel final: un plano mas, sin audio ni subs; dura 'segundos', no lo que dure el audio
+            scenes.append({"src": str(endcard_png(work, ec, a.force)),
+                           "duration": round(float(ec["segundos"]), 3),
+                           "type": "screen", "fit": "contain"})
         spec = {"scenes": scenes,
                 "audio": str(work / f"mix_{v}.wav"), "subs": str(work / f"subs_{v}.ass"),
                 "out": str(work / f"short_{v}.mp4")}
@@ -586,6 +695,8 @@ def stage_render(a, work, scenes_by_v, cfg):
         if a.nvenc:
             cmd.append("--nvenc")
         step(f"render {v} (segmentos en cache compartida)", out, key, cmd, a.force)
+        specs[v] = spec
+    return specs
 
 
 def stage_meta(a, work, script):
@@ -627,8 +738,13 @@ def main():
     ap.add_argument("--keep-comfy", action="store_true", help="no matar ComfyUI: solo POST /free antes de TTS/cara")
     ap.add_argument("--no-comfy-relaunch", action="store_true", help="no relanzar ComfyUI al final")
     ap.add_argument("--subs-device", default="cuda", choices=["cuda", "cpu"])
+    ap.add_argument("--endcard-png", metavar="PNG", help=argparse.SUPPRESS)  # pinta el cartel (interno)
+    ap.add_argument("--endcard-web", default=script_gen.ENDCARD["web"], help=argparse.SUPPRESS)
     a = ap.parse_args()
     DRY = a.dry_run
+    if a.endcard_png:
+        write_endcard_png(a.endcard_png, a.endcard_web)
+        return
     if not (a.topic or a.manual):
         ap.error("indica --topic o --manual")
     try:
@@ -701,7 +817,7 @@ def main():
         if run_stage("subs"):
             timed("subs", "subs", stage_subs, a, work, scenes_by_v)
         if run_stage("render"):
-            timed("render", "render", stage_render, a, work, scenes_by_v, cfg)
+            timed("render", "render", stage_render, a, work, scenes_by_v, cfg, script)
         if run_stage("meta"):
             timed("meta", "metadata", stage_meta, a, work, script)
     finally:

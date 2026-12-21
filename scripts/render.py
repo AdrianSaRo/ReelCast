@@ -20,6 +20,9 @@ Formato JSON:
     #   "fit": "contain" (def.: entera en 1080x1920, lados = mismo fotograma muy desenfocado y oscuro,
     #                     zoom suave <=3 %) | "cover" (recorta, ancho completo)
     #   "pan": true -> cover a ancho completo con desplazamiento vertical lento (recorre la captura)             # xfade (s) hacia la SIGUIENTE escena (def. 0.12; 0 = corte)
+    #   La ultima escena puede ser el cartel final (make_short, clave "endcard" del guion): un PNG
+    #   1080x1920 type="screen" cuya "duration" es "endcard.segundos" (2,5 por defecto). No tiene
+    #   audio ni subs: el .ass no tiene frases para el y el audio acaba antes.
   ],
   "audio": "mix.wav",               # audio ya mezclado (audio_mix.py)
   "subs": "subs.ass",               # opcional, se quema con filtro ass

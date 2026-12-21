@@ -8,9 +8,12 @@ Uso:
       (lee un JSON escrito a mano / con otro LLM y lo valida)
 
 Esquema: {topic, hooks:[A,B,C], value, proof, cta,
-          scenes:[{text, image_prompt | image_file[, fit, pan], duration_hint}], title, description, hashtags}
+          scenes:[{text, image_prompt | image_file[, fit, pan], duration_hint}], title, description, hashtags,
+          endcard?: false | {web, segundos}}
 Convencion: scenes[0].text == hooks[0]; las variantes B/C reemplazan el texto de
 la escena 0 (lo hace make_short.py). Prompt de sistema: scripts/prompts/script_es.md
+Cartel final (endcard): sin la clave hay un cartel por defecto al final del video;
+"endcard": false lo desactiva; un objeto lo personaliza (ver ENDCARD en make_short.py).
 """
 import argparse
 import json
@@ -28,6 +31,8 @@ PROMPT = ROOT / "scripts/prompts/script_es.md"
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL
 EMOJI_RANGES = [(0x1F300, 0x1FAFF), (0x2600, 0x27BF), (0x1F000, 0x1F2FF), (0xFE0F, 0xFE0F)]
+ENDCARD = {"web": "yumeee.es", "segundos": 2.5}   # cartel final por defecto (make_short.py)
+ENDCARD_SEGUNDOS = (0.5, 15)                     # limite de 'endcard.segundos'
 
 
 def has_emoji(s):
@@ -91,6 +96,28 @@ def validate(d):
     if any("voz generada por ia" in str(sc.get("text", "")).lower()
            for sc in (scenes or []) if isinstance(sc, dict)):
         e.append("el aviso 'Voz generada por IA' va solo en metadata, no en el texto hablado")
+    e += validate_endcard(d.get("endcard", None), "endcard")
+    return e
+
+
+def validate_endcard(v, key):
+    """Errores de la clave de cartel final. None (ausente) y True = cartel por defecto."""
+    if v is None or v is True:
+        return []
+    if v is False:
+        return []
+    if not isinstance(v, dict):
+        return [f"'{key}' debe ser false u objeto con las claves {', '.join(sorted(ENDCARD))}"]
+    e = []
+    for k in sorted(set(v) - set(ENDCARD)):
+        e.append(f"'{key}.{k}' es una clave desconocida (valen: {', '.join(sorted(ENDCARD))})")
+    web = v.get("web", ENDCARD["web"])
+    if not isinstance(web, str) or not web.strip():
+        e.append(f"'{key}.web' debe ser una cadena no vacia")
+    seg = v.get("segundos", ENDCARD["segundos"])
+    lo, hi = ENDCARD_SEGUNDOS
+    if not isinstance(seg, (int, float)) or isinstance(seg, bool) or not lo <= seg <= hi:
+        e.append(f"'{key}.segundos' debe ser un numero entre {lo:g} y {hi:g}")
     return e
 
 

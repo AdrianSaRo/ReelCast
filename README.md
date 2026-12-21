@@ -111,6 +111,15 @@ El resultado queda en `work/<nombre>/short_A.mp4`. Un vídeo de unos 25 s tarda 
 Para escribir el guion, copia `examples/guion.json`, o pon `GEMINI_API_KEY` en `.env` y usa `--topic "tema"`.
 En las descripciones de imagen (`image_prompt`) evita "his" o "her": así el guion sirve para cualquier identidad.
 
+### Cartel final (`endcard`)
+
+Por defecto el vídeo termina con un cartel de marca (`yumeee.es`, 2,5 s) sin subtítulos. Se controla con la clave
+opcional `endcard` del guion JSON:
+
+- Si se omite: cartel por defecto, `{"web": "yumeee.es", "segundos": 2.5}`.
+- `"endcard": false`: sin cartel (comportamiento anterior).
+- `"endcard": {"web": "tusitio.es", "segundos": 3}`: personaliza la web y la duración (entre 0,5 y 15 s).
+
 ## Pronunciación
 
 Si la voz pronuncia mal una marca o un nombre, copia `config/pronunciacion.example.json` a
