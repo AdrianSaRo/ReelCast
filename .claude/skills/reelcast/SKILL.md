@@ -9,7 +9,7 @@ Todos los comandos se ejecutan desde la raíz del repo.
 
 ## Reglas
 
-- **Pregunta antes de instalar**: descarga decenas de GB (unos 55 GB en disco).
+- **Pregunta antes de instalar**: descarga decenas de GB (unos 65 GB en disco).
 - **Elige la persona**: no puedes oír audio. Enseña caras y voces candidatas y deja que decida; no juzgues tú el
   acento ni la naturalidad.
 - **Sin suplantaciones**: no clones la voz ni la cara de una persona real sin su permiso expreso, y no presentes los
@@ -47,15 +47,18 @@ correctos. El audio debe revisarlo la persona.
 ```bash
 python3 scripts/new_identity.py candidates NOMBRE \
     --face "Spanish woman about 30 years old, curly red hair" \
-    --voice "Mujer joven, voz suave y natural, acento castellano de España, ritmo ágil"
+    --voice "Mujer joven, voz suave y natural, acento castellano de España, ritmo ágil" \
+    --pitch 170-225
 # enseña work/identidades/NOMBRE/caras.png y voz_N.wav; espera la elección
 python3 scripts/new_identity.py create NOMBRE --face 2 --voice 3
 ```
 
 Lo aprendido creando las de ejemplo:
 
-- Las voces femeninas salen a menudo infantiles (tono por encima de 250 Hz) aunque pidas "adulta". Cambia la descripción de la voz y
-  repite (`--seed` solo cambia las caras).
+- Usa siempre `--pitch MIN-MAX` (Hz, orientativo: hombre 90-150, mujer 170-225). Se inventan 4 timbres por voz pedida,
+  se descartan los de otro tono y las voces finales se leen con acento castellano. Si salen menos voces de las pedidas,
+  o ninguna, cambia la descripción de `--voice` o ensancha `--pitch` (`--seed` solo cambia las caras).
+- Necesita `.venv-accent` y sus modelos: `./setup.sh envs` y `./setup.sh models`.
 - Pedir la voz en inglés suele colar acento inglés; pídela en español.
 - Pocas candidatas y buenas: enseña 2 a 4, no diez.
 - Si la voz gusta pero va lenta, acelera la referencia sin cambiar el tono:

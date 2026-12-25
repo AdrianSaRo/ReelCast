@@ -53,6 +53,17 @@ class Subs(unittest.TestCase):
         for a, b in zip(got, got[1:]):
             self.assertAlmostEqual(a["e"], b["s"])
 
+    def test_saved_timings_are_not_reused_if_voice_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w, voice = Path(tmp) / "words.json", Path(tmp) / "voice.wav"
+            voice.touch()
+            self.assertFalse(self.subs.words_fresh(w, voice))
+            w.touch()
+            os.utime(voice, (100, 100))
+            self.assertTrue(self.subs.words_fresh(w, voice))
+            os.utime(w, (50, 50))
+            self.assertFalse(self.subs.words_fresh(w, voice))
+
     def test_chunk_limits(self):
         groups = lambda w, **kw: [[x["w"] for x in g] for g in self.subs.chunk(words(*w), 3, **kw)]
         self.assertEqual(groups(["a", "b", "c", "d"]), [["a", "b", "c"], ["d"]])

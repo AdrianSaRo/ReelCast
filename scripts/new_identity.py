@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import make_short  # noqa: E402  (comfy_up / start_comfy)
+import voice_accent  # noqa: E402  (solo stdlib al importar)
 
 SERVER = "127.0.0.1:8188"
 PORTRAIT = ("head-and-shoulders portrait, plain white t-shirt, softly blurred home background, natural light, "
@@ -32,8 +33,8 @@ SAME = "Photo of the same person as in the reference image, same face, hair, ski
 VIEWS = (("34left", "three-quarter view, head turned to the left, neutral expression", 11),
          ("34right", "three-quarter view, head turned to the right, neutral expression", 12),
          ("smile", "front view, looking into the camera, warm open smile", 13))
-TEXT = ("¡Hola! Gracias por quedaros. Hoy os enseño cinco trucos sencillos para hacer la compra "
-        "sin gastar de más.")
+TEXT = " ".join(voice_accent.PHRASES)    # lo que suena en voz_N.wav y dice voz.txt
+ACCENT_PY = ROOT / ".venv-accent/bin/python"
 
 
 def ensure_comfy():
@@ -50,22 +51,30 @@ def flux(prompt, seed, out, refs=()):
     subprocess.run(cmd, check=True)
 
 
-def voices(out, description, n):
-    """Se ejecuta con .venv/bin/python (ver candidates)."""
+def timbres(out, description, n):
+    """Inventa n timbres (timbre_K.wav). Se ejecuta con .venv/bin/python (ver candidates)."""
     import torch
     import soundfile as sf
     from qwen_tts import Qwen3TTSModel
     m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", device_map="cuda",
                                       dtype=torch.float16)
+    for old in Path(out).glob("timbre_*.wav"):
+        old.unlink()
     for i in range(1, n + 1):
         torch.manual_seed(i)
         w, sr = m.generate_voice_design(text=TEXT, instruct=description, language="Spanish", max_new_tokens=900)
-        sf.write(Path(out) / f"voz_{i}.wav", w[0], sr)
-        print(f"voz_{i}.wav ({len(w[0]) / sr:.1f} s)", flush=True)
+        sf.write(Path(out) / f"timbre_{i}.wav", w[0], sr)
+        print(f"timbre_{i}.wav ({len(w[0]) / sr:.1f} s)", flush=True)
         torch.cuda.empty_cache()
 
 
 def candidates(a, work):
+    if not ACCENT_PY.exists():
+        sys.exit("falta el entorno de voz castellana (.venv-accent): ejecuta ./setup.sh envs y ./setup.sh models")
+    try:
+        voice_accent.parse_pitch(a.pitch)
+    except ValueError as e:
+        sys.exit(str(e))
     work.mkdir(parents=True, exist_ok=True)
     ensure_comfy()
     faces = [work / f"cara_{i}.png" for i in range(1, a.n + 1)]
@@ -80,8 +89,11 @@ def candidates(a, work):
         f"http://{SERVER}/free", json.dumps({"unload_models": True, "free_memory": True}).encode(),
         {"Content-Type": "application/json"}), timeout=30).read()
     make_short.wait_vram(3500)
-    subprocess.run([str(ROOT / ".venv/bin/python"), __file__, "_voices", str(work), a.voice, str(a.n)],
+    # procesos separados a proposito: asi se libera la VRAM entre un modelo y otro
+    subprocess.run([str(ROOT / ".venv/bin/python"), __file__, "_voices", str(work), a.voice, str(4 * a.n)],
                    check=True)
+    subprocess.run([str(ACCENT_PY), str(ROOT / "scripts/voice_accent.py"), str(work), "--n", str(a.n),
+                    "--pitch", a.pitch], check=True)
     print(f"\nRevisa {work} (caras.png de izquierda a derecha: 1..{a.n}; voz_N.wav) y luego:\n"
           f"  python3 scripts/new_identity.py create {a.name} --face N --voice N")
 
@@ -114,7 +126,7 @@ def create(a, work):
 
 def main():
     if sys.argv[1:2] == ["_voices"]:
-        voices(sys.argv[2], sys.argv[3], int(sys.argv[4]))
+        timbres(sys.argv[2], sys.argv[3], int(sys.argv[4]))
         return
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -122,6 +134,8 @@ def main():
     c.add_argument("name")
     c.add_argument("--face", required=True, help="descripcion en ingles")
     c.add_argument("--voice", required=True, help="descripcion de la voz")
+    c.add_argument("--pitch", default="80-240", metavar="MIN-MAX",
+                   help="tono de la voz en Hz, orientativo: hombre 90-150, mujer 170-225 (def.: 80-240)")
     c.add_argument("-n", type=int, default=4)
     c.add_argument("--seed", type=int, default=100)
     k = sub.add_parser("create", help="crea la identidad con la cara y voz elegidas")
