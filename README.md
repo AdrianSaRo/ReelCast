@@ -85,7 +85,7 @@ flowchart LR
 ## Requisitos
 
 - Linux (probado en Ubuntu) y GPU NVIDIA con 6 GB de VRAM (probado en una RTX 2060).
-- Unos 55 GB de disco libre.
+- Unos 65 GB de disco libre.
 - `git`, `curl`, `ffmpeg`, `libgl1` y [`uv`](https://docs.astral.sh/uv/).
 
 ## Instalación a mano
@@ -122,8 +122,13 @@ El archivo es tuyo y git lo ignora.
 ```bash
 python3 scripts/new_identity.py candidates lucia \
     --face "Spanish woman about 30 years old, curly red hair" \
-    --voice "Mujer adulta, voz suave y natural, acento castellano de España"
+    --voice "Mujer adulta, voz suave y natural, acento castellano de España" \
+    --pitch 170-225
 ```
+
+`--pitch` es el tono de la voz en Hz, orientativo: hombre 90-150, mujer 170-225. Primero se inventan varios
+timbres y se descartan los que quedan fuera de ese rango; luego cada voz se vuelve a leer con acento castellano
+(con `./setup.sh envs` y `./setup.sh models` ya hechos).
 
 Mira `work/identidades/lucia/`, elige cara y voz, y créala:
 
@@ -131,8 +136,8 @@ Mira `work/identidades/lucia/`, elige cara y voz, y créala:
 python3 scripts/new_identity.py create lucia --face 2 --voice 3
 ```
 
-Consejos: genera varias tandas (`--seed 200`) y escucha antes de elegir. Las voces a veces salen más agudas de lo
-pedido o con acento extraño.
+Consejos: genera varias tandas (`--seed 200`) y escucha antes de elegir. Si salen pocas voces, cambia la
+descripción de `--voice` o ensancha `--pitch`.
 
 Para compartir una identidad, envía un pull request con su carpeta `config/identities/<nombre>/`.
 
@@ -155,6 +160,8 @@ debes cumplirlas. Resumen informativo, no asesoramiento legal:
 | Qwen3-TTS | voz | Apache 2.0 |
 | SoulX-FlashHead | cara hablante | Apache 2.0; su VAE (LTX) es Open RAIL-M, con restricciones de uso |
 | wav2vec2-base-960h | cara hablante | Apache 2.0 |
+| Chatterbox Multilingual | voz castellana al crear identidades | MIT |
+| wav2vec2-lv-60-espeak-cv-ft | comprobar la pronunciación al crear identidades | Apache 2.0 |
 | ComfyUI | ejecuta FLUX (programa aparte) | GPL-3.0 |
 | GFPGAN v1.4 | retoque de dientes | Apache 2.0, pero su LICENSE incluye componentes de uso **no comercial** (StyleGAN2 de NVIDIA, DFDNet). Se desactiva con `--no-enhance` |
 | YuNet / SFace | comprobar parecido (opcional) | MIT / Apache 2.0 |

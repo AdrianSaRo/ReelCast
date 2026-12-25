@@ -13,6 +13,7 @@ Karaoke: \\k con Secondary=blanco (pendiente) y Primary=amarillo (activa).
 """
 import argparse
 import json
+import os
 import re
 import sys
 
@@ -29,6 +30,11 @@ def _preload_cuda_libs():
                     ctypes.CDLL(f, mode=ctypes.RTLD_GLOBAL)
                 except OSError:
                     pass
+
+
+def words_fresh(words_json, audio):
+    """True si los tiempos guardados son de este audio (posteriores a el): si la voz cambia, hay que volver a medir."""
+    return os.path.exists(words_json) and os.path.getmtime(words_json) >= os.path.getmtime(audio)
 
 
 def transcribe(audio, model, device, compute_type, language="es"):
@@ -119,10 +125,9 @@ def main():
     ap.add_argument("--max-words", type=int, default=3)
     ap.add_argument("--font", default="DejaVu Sans")
     ap.add_argument("--size", type=int, default=96)
-    ap.add_argument("--words-json", help="guarda/usa words (si existe se salta whisper)")
+    ap.add_argument("--words-json", help="guarda/usa words (si es posterior al audio se salta whisper)")
     a = ap.parse_args()
-    import os
-    if a.words_json and os.path.exists(a.words_json):
+    if a.words_json and words_fresh(a.words_json, a.audio):
         words = json.load(open(a.words_json))
     else:
         words = transcribe(a.audio, a.model, a.device, a.compute_type, a.language)
