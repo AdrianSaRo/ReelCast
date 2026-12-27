@@ -43,6 +43,7 @@ envs() {
   venv flashhead 3.10 cu128
   venv enhance 3.10 cu128
   venv identity 3.12
+  venv accent 3.12 cu124
   # parches para basicsr/gfpgan con torchvision y torch actuales
   local sp=.venv-enhance/lib/python3.10/site-packages
   sed -i 's/torchvision\.transforms\.functional_tensor/torchvision.transforms.functional/' "$sp/basicsr/data/degradations.py"
@@ -77,6 +78,11 @@ get("facebook/wav2vec2-base-960h", local_dir=fh + "wav2vec2-base-960h",
 for repo in ("Qwen/Qwen3-TTS-12Hz-1.7B-Base", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
              "Systran/faster-whisper-large-v3"):
     get(repo)
+# voz castellana (new_identity.py): solo los archivos que usa voice_accent.py
+get("ResembleAI/chatterbox", allow_patterns=["ve.pt", "conds.pt"])
+get("ResembleAI/Chatterbox-Multilingual-es-es",
+    allow_patterns=["t3_es_es.safetensors", "s3gen_v3.pt", "grapheme_mtl_merged_expanded_v1.json"])
+get("facebook/wav2vec2-lv-60-espeak-cv-ft", allow_patterns=["vocab.json", "config.json", "pytorch_model.bin"])
 PY
 }
 

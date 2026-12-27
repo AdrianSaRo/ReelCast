@@ -4,6 +4,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `new_identity.py candidates` genera voces con acento castellano: inventa timbres, filtra por tono (`--pitch`) y los
+  vuelve a leer con Chatterbox es-ES, quedándose con las tomas que pronuncian bien las zetas. Necesita el entorno
+  `.venv-accent` (`./setup.sh envs`) y sus modelos (`./setup.sh models`); el disco total pasa a unos 65 GB.
+- Voz nueva de Hugo, con acento castellano. La demo del README ya la lleva.
+
+### Corregido
+
+- Al cambiar la voz de un vídeo ya generado, los subtítulos se quedaban con los tiempos de la voz anterior.
+
 ## [0.1.0] - 2026-12-19
 
 Primera versión pública.

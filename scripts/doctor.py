@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GIB = 1024 ** 3
 
-DISK_TOTAL_GIB = 55          # README: "unos 55 GB de disco libre"
+DISK_TOTAL_GIB = 65          # README: "unos 65 GB de disco libre"
 VRAM_TOTAL_MIN_MIB = 6000    # README: GPU de 6 GB (nvidia-smi da 6144)
 VRAM_FREE_MIN_MIB = 5000     # FACE_MIN_FREE de make_short.py
 
@@ -55,6 +55,7 @@ VENVS = {
     ".venv-flashhead": "flashhead",
     ".venv-enhance": "enhance",
     ".venv-identity": "identity",
+    ".venv-accent": "accent",
 }
 
 _C = "third_party/ComfyUI/models"
@@ -79,6 +80,10 @@ HF_MODELS = {
     "Qwen/Qwen3-TTS-12Hz-1.7B-Base": ("model.safetensors", "speech_tokenizer/model.safetensors"),
     "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": ("model.safetensors", "speech_tokenizer/model.safetensors"),
     "Systran/faster-whisper-large-v3": ("model.bin",),
+    "ResembleAI/chatterbox": ("ve.pt", "conds.pt"),
+    "ResembleAI/Chatterbox-Multilingual-es-es": ("t3_es_es.safetensors", "s3gen_v3.pt",
+                                                 "grapheme_mtl_merged_expanded_v1.json"),
+    "facebook/wav2vec2-lv-60-espeak-cv-ft": ("pytorch_model.bin", "config.json", "vocab.json"),
 }
 
 SUB_FONT = "DejaVu Sans"  # scripts/subs.py

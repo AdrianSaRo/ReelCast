@@ -91,9 +91,9 @@ class EvaluateTest(unittest.TestCase):
     def test_disk(self):
         g = doctor.GIB
         self.assertEqual(doctor.eval_disk(10 * g, 0, True)["status"], "falta")
-        self.assertEqual(doctor.eval_disk(10 * g, 50 * g, True)["status"], "ok")
+        self.assertEqual(doctor.eval_disk(10 * g, (doctor.DISK_TOTAL_GIB - 5) * g, True)["status"], "ok")
         self.assertEqual(doctor.eval_disk(1 * g, 0, False)["status"], "ok")
-        self.assertEqual(doctor.eval_disk(1 * g, 60 * g, True)["status"], "aviso")
+        self.assertEqual(doctor.eval_disk(1 * g, (doctor.DISK_TOTAL_GIB + 5) * g, True)["status"], "aviso")
 
     def test_incomplete_venv(self):
         venvs = {d: [] for d in doctor.VENVS}
